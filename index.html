@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ผังอนิเมะ — ตารางออกอากาศรายสัปดาห์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10122a;
+    --bg-grad: #171a3a;
+    --panel: #1b1e3f;
+    --panel-alt: #232750;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text: #f1f0f9;
+    --text-dim: #8b8fbd;
+    --text-faint: #5c6094;
+    --accent: #f2b134;
+    --accent-dim: rgba(242,177,52,0.16);
+    --accent-line: rgba(242,177,52,0.45);
+    --violet: #9089f0;
+    --violet-dim: rgba(144,137,240,0.14);
+    --danger: #ea5c7d;
+    --danger-dim: rgba(234,92,125,0.14);
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(144,137,240,0.16), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(242,177,52,0.10), transparent 40%),
+      linear-gradient(180deg, var(--bg), var(--bg-grad));
+    font-family: 'Kanit', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 90px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .brand{ display:flex; flex-direction:column; gap:4px; }
+  .brand-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  h1{
+    margin:0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .subtitle{
+    margin:0;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+  .clock{
+    text-align:right;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .clock .time{
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .clock .date{
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+
+  /* ---------- Day tabs ---------- */
+  .days{
+    display:flex;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    margin-bottom: 22px;
+    overflow-x: auto;
+  }
+  .day-btn{
+    flex: 1 1 0;
+    position: relative;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 4px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+    white-space: nowrap;
+  }
+  .day-btn:hover{ background: var(--panel-alt); color: var(--text); }
+  .day-btn.active{ background: var(--accent-dim); color: var(--accent); }
+  .day-btn .count{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .day-btn.active .count{ color: var(--accent); opacity:.8;}
+  .today-dot{
+    position:absolute;
+    top: 5px;
+    right: 10px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px 1px var(--accent-line);
+  }
+
+  /* ---------- Schedule rundown ---------- */
+  .rundown-head{
+    display:flex;
+    align-items:baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .rundown-head h2{
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin: 0;
+  }
+  .rundown-head h2 b{ color: var(--text); font-weight:600; }
+  .add-btn{
+    display:flex;
+    align-items:center;
+    gap: 6px;
+    background: var(--accent);
+    color: #1a1406;
+    border: none;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .add-btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(242,177,52,0.25); }
+
+  .rundown{
+    position: relative;
+    padding-left: 6px;
+  }
+  .rundown-line{
+    position:absolute;
+    left: 68px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--border-strong), transparent 97%);
+  }
+
+  .entry{
+    position: relative;
+    display: grid;
+    grid-template-columns: 68px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .entry:last-child{ border-bottom: none; }
+  .entry .time{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text-dim);
+    text-align: right;
+    padding-right: 12px;
+    position: relative;
+  }
+  .entry .node{
+    position:absolute;
+    right: -19px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--panel-alt);
+    border: 2px solid var(--text-faint);
+    z-index: 2;
+  }
+  .entry.live .node{
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-dim), 0 0 10px 2px var(--accent-line);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ box-shadow: 0 0 0 4px var(--accent-dim), 0 0 10px 2px var(--accent-line); }
+    50%{ box-shadow: 0 0 0 7px transparent, 0 0 14px 4px var(--accent-line); }
+  }
+  .entry .info{ min-width: 0; padding-left: 10px; }
+  .entry .title-row{ display:flex; align-items:center; gap:8px; flex-wrap: wrap; }
+  .entry .title{
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .live-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-line);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .entry .note{
+    font-size: 12.5px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .entry .actions{
+    display:flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .entry:hover .actions{ opacity: 1; }
+  .icon-btn{
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text-dim);
+    display:flex; align-items:center; justify-content:center;
+    cursor: pointer;
+    transition: all .12s ease;
+  }
+  .icon-btn:hover{ color: var(--text); border-color: var(--border-strong); }
+  .icon-btn.del:hover{ color: var(--danger); border-color: var(--danger); background: var(--danger-dim); }
+
+  .empty{
+    text-align:center;
+    padding: 48px 20px;
+    color: var(--text-faint);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .empty .big{ font-size: 34px; margin-bottom: 8px; }
+  .empty p{ margin: 4px 0; font-size: 13.5px; }
+  .empty button{
+    margin-top: 14px;
+    background: none;
+    border: 1px solid var(--accent-line);
+    color: var(--accent);
+    font-family:'Kanit',sans-serif;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .empty button:hover{ background: var(--accent-dim); }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position: fixed; inset:0;
+    background: rgba(8,9,20,0.6);
+    backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal{
+    width: 100%; max-width: 420px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal h3{ margin: 0 0 4px; font-size: 18px; font-weight:600; }
+  .modal .sub{ margin: 0 0 18px; font-size: 12.5px; color: var(--text-faint); }
+  .field{ margin-bottom: 14px; }
+  .field label{
+    display:block;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .field input, .field select{
+    width: 100%;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Kanit', sans-serif;
+    font-size: 14.5px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    outline: none;
+  }
+  .field input:focus, .field select:focus{ border-color: var(--accent-line); }
+  .field-row{ display:flex; gap: 10px; }
+  .field-row .field{ flex: 1; }
+  .modal-actions{
+    display:flex; justify-content:flex-end; gap: 8px; margin-top: 20px;
+  }
+  .btn-ghost{
+    background: none; border: 1px solid var(--border);
+    color: var(--text-dim); font-family:'Kanit',sans-serif;
+    font-size: 13.5px; padding: 9px 16px; border-radius: 9px; cursor:pointer;
+  }
+  .btn-ghost:hover{ color: var(--text); }
+  .btn-primary{
+    background: var(--accent); color:#1a1406; border:none;
+    font-family:'Kanit',sans-serif; font-weight:600;
+    font-size: 13.5px; padding: 9px 18px; border-radius: 9px; cursor:pointer;
+  }
+  .btn-primary:hover{ filter: brightness(1.05); }
+
+  .status-line{
+    text-align:center; font-size: 11.5px; color: var(--text-faint);
+    margin-top: 26px; font-family:'JetBrains Mono', monospace;
+  }
+  .status-line button{
+    background:none; border:none; color: var(--text-faint);
+    text-decoration: underline; cursor:pointer; font-family: inherit; font-size: inherit;
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size: 24px; }
+    .clock .time{ font-size: 18px; }
+    .entry{ grid-template-columns: 54px 1fr auto; gap: 10px; }
+    .rundown-line{ left: 54px; }
+    .entry .node{ right: -15px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="brand-eyebrow">WEEKLY BROADCAST</span>
+      <h1>ผังอนิเมะ</h1>
+      <p class="subtitle">ตารางออกอากาศประจำสัปดาห์ของคุณ</p>
+    </div>
+    <div class="clock">
+      <div class="time" id="clockTime">--:--</div>
+      <div class="date" id="clockDate">-</div>
+    </div>
+  </header>
+
+  <nav class="days" id="dayTabs"></nav>
+
+  <div class="rundown-head">
+    <h2 id="rundownTitle">รายการวัน<b>...</b></h2>
+    <button class="add-btn" id="openAddBtn">+ เพิ่มเรื่อง</button>
+  </div>
+
+  <div id="scheduleArea"></div>
+
+  <div class="status-line" id="statusLine">กำลังโหลด…</div>
+</div>
+
+<div class="overlay" id="modalOverlay" style="display:none;">
+  <div class="modal">
+    <h3 id="modalTitle">เพิ่มอนิเมะ</h3>
+    <p class="sub">กรอกวันและเวลาที่ออกอากาศ</p>
+    <form id="entryForm">
+      <div class="field">
+        <label for="titleInput">ชื่อเรื่อง</label>
+        <input type="text" id="titleInput" placeholder="เช่น วันพีซ" required maxlength="80">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="dayInput">วัน</label>
+          <select id="dayInput"></select>
+        </div>
+        <div class="field">
+          <label for="timeInput">เวลาออกอากาศ</label>
+          <input type="time" id="timeInput" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="noteInput">หมายเหตุ (ไม่บังคับ)</label>
+        <input type="text" id="noteInput" placeholder="เช่น ตอนที่ 12, ซับไทย" maxlength="60">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelBtn">ยกเลิก</button>
+        <button type="submit" class="btn-primary" id="saveBtn">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  { key:'mon', label:'จันทร์', short:'จ' },
+  { key:'tue', label:'อังคาร', short:'อ' },
+  { key:'wed', label:'พุธ', short:'พ' },
+  { key:'thu', label:'พฤหัสบดี', short:'พฤ' },
+  { key:'fri', label:'ศุกร์', short:'ศ' },
+  { key:'sat', label:'เสาร์', short:'ส' },
+  { key:'sun', label:'อาทิตย์', short:'อา' },
+];
+// JS getDay(): 0=Sun..6=Sat -> map to our index (0=Mon..6=Sun)
+function jsDayToIndex(d){ return (d + 6) % 7; }
+
+const STORAGE_KEY = 'anime-schedule-entries';
+let entries = [];
+let selectedDay = jsDayToIndex(new Date().getDay());
+let editingId = null;
+let storageAvailable = true;
+
+function uid(){ return 'a' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function loadEntries(){
+  const statusLine = document.getElementById('statusLine');
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    entries = raw ? JSON.parse(raw) : [];
+    statusLine.textContent = 'บันทึกอัตโนมัติในเบราว์เซอร์นี้';
+  }catch(e){
+    entries = [];
+    storageAvailable = false;
+    statusLine.textContent = 'เบราว์เซอร์นี้ไม่รองรับการบันทึก — ข้อมูลจะหายเมื่อรีเฟรช';
+  }
+  render();
+}
+
+function saveEntries(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    if(storageAvailable){
+      document.getElementById('statusLine').textContent = 'บันทึกอัตโนมัติในเบราว์เซอร์นี้';
+    }
+  }catch(e){
+    storageAvailable = false;
+    document.getElementById('statusLine').textContent = 'บันทึกไม่สำเร็จ — พื้นที่เก็บข้อมูลอาจเต็มหรือถูกปิดกั้น';
+  }
+}
+
+function timeToMinutes(t){
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
+}
+
+function isLiveNow(dayIdx, time){
+  const now = new Date();
+  if(jsDayToIndex(now.getDay()) !== dayIdx) return false;
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  const startMin = timeToMinutes(time);
+  return nowMin >= startMin && nowMin < startMin + 30;
+}
+
+function renderDayTabs(){
+  const tabs = document.getElementById('dayTabs');
+  const todayIdx = jsDayToIndex(new Date().getDay());
+  tabs.innerHTML = '';
+  DAYS.forEach((d, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (i===selectedDay ? ' active' : '');
+    const count = entries.filter(e=>e.day===i).length;
+    btn.innerHTML = `${d.short}<span class="count">${count || ''}</span>` + (i===todayIdx ? '<span class="today-dot"></span>' : '');
+    btn.addEventListener('click', ()=>{ selectedDay = i; render(); });
+    tabs.appendChild(btn);
+  });
+}
+
+function renderSchedule(){
+  const area = document.getElementById('scheduleArea');
+  const title = document.getElementById('rundownTitle');
+  title.innerHTML = `รายการวัน<b>${DAYS[selectedDay].label}</b>`;
+
+  const dayEntries = entries
+    .filter(e=>e.day===selectedDay)
+    .sort((a,b)=> timeToMinutes(a.time) - timeToMinutes(b.time));
+
+  if(dayEntries.length === 0){
+    area.innerHTML = `
+      <div class="empty">
+        <div class="big">🌙</div>
+        <p>ยังไม่มีเรื่องออกอากาศวัน${DAYS[selectedDay].label}</p>
+        <p>เพิ่มเรื่องแรกเพื่อเริ่มผังของคุณ</p>
+        <button id="emptyAddBtn">+ เพิ่มเรื่อง</button>
+      </div>`;
+    document.getElementById('emptyAddBtn').addEventListener('click', ()=>openModal());
+    return;
+  }
+
+  const rundown = document.createElement('div');
+  rundown.className = 'rundown';
+  const line = document.createElement('div');
+  line.className = 'rundown-line';
+  rundown.appendChild(line);
+
+  dayEntries.forEach(e=>{
+    const live = isLiveNow(e.day, e.time);
+    const row = document.createElement('div');
+    row.className = 'entry' + (live ? ' live' : '');
+    row.innerHTML = `
+      <div class="time">${e.time}<span class="node"></span></div>
+      <div class="info">
+        <div class="title-row">
+          <span class="title">${escapeHtml(e.title)}</span>
+          ${live ? '<span class="live-tag">ON AIR</span>' : ''}
+        </div>
+        ${e.note ? `<div class="note">${escapeHtml(e.note)}</div>` : ''}
+      </div>
+      <div class="actions">
+        <button class="icon-btn edit" title="แก้ไข">✎</button>
+        <button class="icon-btn del" title="ลบ">🗑</button>
+      </div>
+    `;
+    row.querySelector('.edit').addEventListener('click', ()=>openModal(e));
+    row.querySelector('.del').addEventListener('click', ()=>deleteEntry(e.id));
+    rundown.appendChild(row);
+  });
+
+  area.innerHTML = '';
+  area.appendChild(rundown);
+}
+
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function render(){
+  renderDayTabs();
+  renderSchedule();
+}
+
+function openModal(entry){
+  editingId = entry ? entry.id : null;
+  document.getElementById('modalTitle').textContent = entry ? 'แก้ไขอนิเมะ' : 'เพิ่มอนิเมะ';
+  document.getElementById('titleInput').value = entry ? entry.title : '';
+  document.getElementById('noteInput').value = entry ? (entry.note || '') : '';
+  document.getElementById('timeInput').value = entry ? entry.time : '';
+  const daySelect = document.getElementById('dayInput');
+  daySelect.value = String(entry ? entry.day : selectedDay);
+  document.getElementById('modalOverlay').style.display = 'flex';
+  setTimeout(()=>document.getElementById('titleInput').focus(), 50);
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').style.display = 'none';
+  editingId = null;
+  document.getElementById('entryForm').reset();
+}
+
+async function deleteEntry(id){
+  entries = entries.filter(e=>e.id !== id);
+  render();
+  await saveEntries();
+}
+
+function initDaySelect(){
+  const sel = document.getElementById('dayInput');
+  sel.innerHTML = DAYS.map((d,i)=>`<option value="${i}">${d.label}</option>`).join('');
+}
+
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clockTime').textContent =
+    now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('clockDate').textContent =
+    now.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long' });
+  // re-render live tags without rebuilding everything unnecessarily
+  renderSchedule();
+}
+
+document.getElementById('entryForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const title = document.getElementById('titleInput').value.trim();
+  const day = Number(document.getElementById('dayInput').value);
+  const time = document.getElementById('timeInput').value;
+  const note = document.getElementById('noteInput').value.trim();
+  if(!title || !time) return;
+
+  if(editingId){
+    entries = entries.map(e => e.id === editingId ? { ...e, title, day, time, note } : e);
+  }else{
+    entries.push({ id: uid(), title, day, time, note });
+  }
+  selectedDay = day;
+  closeModal();
+  render();
+  await saveEntries();
+});
+
+document.getElementById('openAddBtn').addEventListener('click', ()=>openModal());
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalOverlay') closeModal();
+});
+
+initDaySelect();
+loadEntries();
+updateClock();
+setInterval(updateClock, 30000);
+</script>
+</body>
+</html>
